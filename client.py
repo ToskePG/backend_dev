@@ -1,17 +1,28 @@
 import socket
+import threading
 
-# 1️⃣ Create a TCP socket
+def receive_messages(sock):
+    while True:
+        try:
+            data = sock.recv(1024)
+            if not data:
+                break
+            print(data.decode())
+        except:
+            break
+
+# Connect to server
 client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-
-# 2️⃣ Connect to server
 client_socket.connect(("127.0.0.1", 5000))
 
-# 3️⃣ Send a message
-client_socket.sendall(b"Hello, server!")
+# Start receiving thread
+threading.Thread(target=receive_messages, args=(client_socket,), daemon=True).start()
 
-# 4️⃣ Receive server response
-response = client_socket.recv(1024)
-print("Server replied:", response)
+# Main loop to send messages
+while True:
+    msg = input()
+    if msg.lower() == "exit":
+        break
+    client_socket.sendall(msg.encode())
 
-# 5️⃣ Close socket
 client_socket.close()
